@@ -11,8 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('riwayat_klasifikasis', function (Blueprint $table) {
+        Schema::create('diseases', function (Blueprint $table) {
             $table->id();
+            $table->string('name', 50)->unique();
+            $table->text('description')->nullable();
+            $table->text('symptoms')->nullable();
+            $table->text('causes')->nullable();
             $table->timestamps();
         });
     }
@@ -22,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('riwayat_klasifikasis');
+        Schema::dropIfExists('diseases');
     }
 };

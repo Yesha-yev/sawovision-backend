@@ -8,18 +8,20 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        User::firstOrCreate(
+            ['username' => 'admin'],
+            ['name' => 'Admin', 'password' => bcrypt('password'), 'role' => 'admin', 'is_active' => true]
+        );
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        User::firstOrCreate(
+            ['username' => 'petani1'],
+            ['name' => 'Petani Satu', 'password' => bcrypt('password'), 'role' => 'petani', 'is_active' => true]
+        );
+
+        $this->call([
+            DiseaseSeeder::class,
         ]);
     }
 }

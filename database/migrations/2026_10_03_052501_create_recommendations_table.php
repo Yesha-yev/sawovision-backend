@@ -11,8 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('artikel_edukasis', function (Blueprint $table) {
+        Schema::create('recommendations', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('disease_id')->constrained('diseases')->onDelete('cascade');
+            $table->text('content');
             $table->timestamps();
         });
     }
@@ -22,6 +24,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('artikel_edukasis');
+        Schema::dropIfExists('recommendations');
     }
 };
