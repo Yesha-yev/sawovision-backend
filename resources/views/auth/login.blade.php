@@ -1,41 +1,80 @@
-<x-guest-layout>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - SawoVision</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="bg-black font-sans antialiased min-h-screen flex items-center justify-center relative overflow-hidden">
 
-    <form method="POST" action="{{ route('login') }}">
-        @csrf
+    <!-- Latar Belakang Gambar Sawo Asli -->
+    <div class="fixed inset-0 bg-cover bg-center z-0 scale-105 filter brightness-90"
+         style="background-image: url('{{ asset('images/bg-sawo.png') }}');">
+    </div>
 
-        <!-- Username -->
-        <div>
-            <x-input-label for="username" :value="__('Username')" />
-            <x-text-input id="username" class="block mt-1 w-full" type="text" name="username" :value="old('username')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('username')" class="mt-2" />
+    <!-- Overlay Transparan Gelap Soft -->
+    <div class="fixed inset-0 bg-black/25 z-0"></div>
+
+    <!-- Card Container Utama (Presisi UI 2 Sisi Glassmorphism) -->
+    <div class="relative z-10 w-full max-w-[860px] mx-4 grid grid-cols-1 md:grid-cols-2 rounded-none overflow-hidden shadow-2xl my-6">
+
+        <!-- Sisi Kiri: Dark Glass (Let's Get Started) -->
+        <div class="p-8 sm:p-10 md:p-12 flex flex-col justify-center bg-black/45 backdrop-blur-md text-white border-r border-white/10">
+            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-2">Let's Get Started</h1>
+            <p class="text-emerald-200/90 text-base sm:text-lg font-normal mb-8">The best app for your plants</p>
+
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed font-light">
+                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed pellentesque odio tortor, sit amet facilisis nibh sodales non. Integer tristique lorem ac sapien lacinia, sit amet ullamcorper sem efficitur.
+            </p>
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
+        <!-- Sisi Kanan: Light Frosted Glass (Form Login) -->
+        <div class="p-8 sm:p-10 md:p-12 flex flex-col justify-center bg-white/20 backdrop-blur-2xl border-l border-white/20 shadow-inner">
+            <h2 class="text-3xl font-extrabold text-white mb-8">Login</h2>
 
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
+            <!-- Notifikasi Session Status / Error -->
+            @if (session('status'))
+                <div class="mb-4 text-xs text-emerald-300">
+                    {{ session('status') }}
+                </div>
+            @endif
+            @if ($errors->any())
+                <div class="mb-4 text-xs text-red-300 space-y-1">
+                    @foreach ($errors->all() as $error)
+                        <p>• {{ $error }}</p>
+                    @endforeach
+                </div>
+            @endif
 
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+            <form method="POST" action="{{ route('login') }}" class="space-y-6">
+                @csrf
+
+                <!-- Input Username -->
+                <div class="flex flex-col">
+                    <label for="username" class="text-gray-200 text-sm font-normal mb-2">Username</label>
+                    <input id="username" type="text" name="username" value="{{ old('username') }}" required autofocus
+                        class="w-full bg-transparent border-b border-white/80 text-white focus:outline-none focus:border-white pb-1 text-sm transition-all" />
+                </div>
+
+                <!-- Input Password -->
+                <div class="flex flex-col">
+                    <label for="password" class="text-gray-200 text-sm font-normal mb-2">Password</label>
+                    <input id="password" type="password" name="password" required
+                        class="w-full bg-transparent border-b border-white/80 text-white focus:outline-none focus:border-white pb-1 text-sm transition-all" />
+                </div>
+
+                <!-- Tombol Login (Hijau Tua Oval Presisi) -->
+                <div class="pt-6 flex justify-center">
+                    <button type="submit"
+                        class="w-full max-w-[220px] py-2.5 bg-[#173822] hover:bg-[#1f4a2d] active:scale-95 text-white font-medium text-sm rounded-full shadow-lg transition-all duration-200 text-center">
+                        Login
+                    </button>
+                </div>
+            </form>
         </div>
 
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
-            </label>
-        </div>
+    </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
-        </div>
-    </form>
-</x-guest-layout>
+</body>
+</html>

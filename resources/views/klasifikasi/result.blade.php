@@ -1,47 +1,195 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Hasil Klasifikasi</h2>
-    </x-slot>
+<!DOCTYPE html>
+<html lang="id">
 
-    <div class="py-8 max-w-2xl mx-auto px-4 space-y-6">
-        <div class="bg-white p-6 rounded shadow">
-            <img src="{{ asset('storage/'.$history->image_path) }}" class="w-full max-w-sm rounded mb-4"
-                 alt="Gambar buah sawo yang diunggah">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasil Klasifikasi Penyakit - SawoVision</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
 
-            <p class="text-lg">
-                Hasil klasifikasi: <span class="font-bold">{{ $history->result }}</span>
-            </p>
-            <p class="text-gray-600">
-                Tingkat confidence: {{ number_format($history->confidence, 2) }}%
-            </p>
-        </div>
+<body class="bg-[#EAEAEA] font-sans text-slate-800 antialiased min-h-screen p-4 md:p-6 flex items-center justify-center">
 
-        @if ($history->disease)
-            <div class="bg-white p-6 rounded shadow">
-                <h3 class="font-semibold text-lg mb-2">Informasi Penyakit</h3>
-                <p class="mb-1"><span class="font-medium">Deskripsi:</span> {{ $history->disease->description }}</p>
-                <p class="mb-1"><span class="font-medium">Gejala:</span> {{ $history->disease->symptoms }}</p>
-                <p><span class="font-medium">Penyebab:</span> {{ $history->disease->causes }}</p>
+    <!-- Container Utama App Layout -->
+    <div class="w-full max-w-[1280px] h-[calc(100vh-3rem)] flex gap-6">
+
+        <!-- ================= SIDEBAR KIRI ================= -->
+        <aside
+            class="w-72 bg-white rounded-3xl p-6 flex flex-col justify-between shadow-sm border border-slate-200/60 shrink-0">
+            <div>
+                <!-- Logo SawoVision -->
+                <div class="flex items-center gap-3 mb-10 px-2">
+                    <div
+                        class="w-9 h-9 bg-emerald-800 rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-sm">
+                        🌱
+                    </div>
+                    <span class="text-xl font-extrabold tracking-tight text-slate-900">
+                        Sawo<span class="text-emerald-700 underline underline-offset-4 decoration-2">Vision</span>
+                    </span>
+                </div>
+
+                <!-- Navigasi Menu -->
+                <nav class="space-y-2">
+                    <a href="{{ route('klasifikasi.create') }}"
+                        class="flex items-center gap-3 px-4 py-3 bg-[#0E3B21] text-white font-medium text-sm rounded-2xl shadow-md transition-all duration-200">
+                        <svg class="w-5 h-5 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z">
+                            </path>
+                        </svg>
+                        <span>Klasifikasi Penyakit</span>
+                    </a>
+
+                    <a href="#"
+                        class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-100 font-medium text-sm rounded-2xl transition-all duration-200">
+                        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>Riwayat Penyakit</span>
+                    </a>
+
+                    <a href="#"
+                        class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-100 font-medium text-sm rounded-2xl transition-all duration-200">
+                        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                            </path>
+                        </svg>
+                        <span>Artikel Edukasi</span>
+                    </a>
+                </nav>
             </div>
 
-            <div class="bg-white p-6 rounded shadow">
-                <h3 class="font-semibold text-lg mb-2">Rekomendasi Penanganan</h3>
-                <ul class="list-disc list-inside space-y-1">
-                    @forelse ($history->disease->recommendations as $rec)
-                        <li>{{ $rec->content }}</li>
-                    @empty
-                        <li class="text-gray-500">Belum ada rekomendasi untuk penyakit ini.</li>
-                    @endforelse
-                </ul>
-            </div>
-        @else
-            <div class="bg-yellow-50 p-4 rounded text-yellow-800">
-                Informasi penyakit untuk hasil "{{ $history->result }}" belum tersedia di database.
-            </div>
-        @endif
+            <!-- Profile & Logout -->
+            <div class="space-y-4 pt-4 border-t border-slate-100">
+                <div class="flex items-center gap-3 px-2">
+                    <div
+                        class="w-10 h-10 rounded-full bg-slate-900 flex items-center justify-center text-white border-2 border-slate-200 shrink-0">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
+                                clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-800 leading-tight">
+                            {{ Auth::user()->name ?? 'Anjelia Dwi Cahyani' }}
+                        </h4>
+                        <p class="text-xs text-slate-400 font-medium">Petani</p>
+                    </div>
+                </div>
 
-        <a href="{{ route('klasifikasi.create') }}" class="text-green-700 underline">
-            Klasifikasikan gambar lain
-        </a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit"
+                        class="w-full flex items-center gap-3 px-2 py-2 text-slate-600 hover:text-red-600 font-medium text-sm transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                            </path>
+                        </svg>
+                        <span>Logout</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- ================= KONTEN UTAMA KANAN ================= -->
+        <main class="flex-1 flex flex-col gap-4 overflow-hidden">
+
+            <!-- Header Top Bar -->
+            <header class="w-full">
+                <div class="bg-[#0E3B21] text-white px-6 py-3 rounded-2xl inline-block shadow-sm">
+                    <h1 class="text-sm font-semibold tracking-wide">Klasifikasi Penyakit</h1>
+                </div>
+            </header>
+
+            <!-- Box Area Klasifikasi dengan Background Sage Soft -->
+            <div
+                class="flex-1 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#BAC3B9] via-[#DCE6DA] to-[#EEF3ED] rounded-3xl p-6 md:p-8 flex flex-col gap-5 shadow-sm relative overflow-y-auto border border-white/60">
+
+                <!-- Tombol Klasifikasi Baru -->
+                <div class="flex justify-start">
+                    <a href="{{ route('klasifikasi.create') }}"
+                        class="flex items-center gap-2 px-4 py-2 bg-[#0E3B21] hover:bg-[#155430] text-white font-medium text-xs rounded-xl shadow-sm transition-all active:scale-95">
+                        <span>+ Klasifikasi Baru</span>
+                    </a>
+                </div>
+
+                <!-- CONTAINER CARD HASIL DIAGNOSA -->
+                <div class="flex flex-col gap-4">
+
+                    <!-- Top Section: Gambar & 2 Info Samping -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+
+                        <!-- Gambar Sawo -->
+                        <div
+                            class="md:col-span-5 h-52 md:h-auto min-h-[200px] rounded-2xl overflow-hidden shadow-sm border border-slate-200/80 bg-white">
+                            <img src="{{ asset('storage/' . ($history->image_path ?? $classificationHistory->image_path)) }}"
+                                alt="Hasil Klasifikasi Sawo" class="w-full h-full object-cover">
+                        </div>
+
+                        <!-- 2 Card Samping -->
+                        <div class="md:col-span-7 flex flex-col gap-4">
+                            <!-- Card Top 1: Hasil Diagnosis & Akurasi -->
+                            <div class="flex-1 bg-white/95 backdrop-blur-sm p-5 rounded-2xl shadow-sm border border-slate-200/60 flex flex-col justify-center">
+                                <h3 class="text-base font-bold text-slate-900 mb-1.5">
+                                    {{ $history->result ?? ($classificationHistory->disease->name ?? $classificationHistory->disease_name) }}
+                                </h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Berdasarkan analisis AI dengan akurasi
+                                    <strong>{{ number_format(($history->confidence ?? ($classificationHistory->confidence ?? 0)) > 1 ? $history->confidence ?? $classificationHistory->confidence : ($history->confidence ?? ($classificationHistory->confidence ?? 0)) * 100, 1) }}%</strong>,
+                                    terdeteksi indikasi penyakit pada buah sawo. Lakukan tindakan pencegahan dini untuk
+                                    mencegah penyebaran ke tanaman lain.
+                                </p>
+                            </div>
+
+                            <!-- Card Top 2: Deskripsi Penyakit -->
+                            <div class="flex-1 bg-white/95 backdrop-blur-sm p-5 rounded-2xl shadow-sm border border-slate-200/60 flex flex-col justify-center">
+                                <h3 class="text-base font-bold text-slate-900 mb-1.5">
+                                    Deskripsi Penyakit
+                                </h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    {{ $history->disease->description ?? ($classificationHistory->disease->description ?? 'Deskripsi detail mengenai kondisi dan karakteristik dari hasil diagnosa penyakit sawo ini.') }}
+                                </p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Card Lebar Bawah: Rekomendasi Penanganan -->
+                    <div class="bg-white/95 backdrop-blur-sm p-5 rounded-2xl shadow-sm border border-slate-200/60">
+                        <h3 class="text-base font-bold text-slate-900 mb-1.5">
+                            Rekomendasi Penanganan
+                        </h3>
+                        @php
+                            $recs =
+                                $history->disease->recommendations ??
+                                ($classificationHistory->disease->recommendations ?? null);
+                        @endphp
+
+                        @if (isset($recs) && count($recs) > 0)
+                            <ul class="list-disc list-inside text-xs text-slate-600 space-y-1.5 leading-relaxed">
+                                @foreach ($recs as $rec)
+                                    <li>{{ $rec->content ?? $rec->recommendation }}</li>
+                                @endforeach
+                            </ul>
+                        @else
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                Potong dan pisahkan bagian buah atau daun yang terinfeksi. Lakukan pembersihan area sekitar
+                                pohon dari sisa-sisa guguran buah serta aplikasikan fungisida/pestisida organik sesuai
+                                dengan dosis yang disarankan.
+                            </p>
+                        @endif
+                    </div>
+
+                </div>
+
+            </div>
+        </main>
+
     </div>
-</x-app-layout>
+
+</body>
+
+</html>
