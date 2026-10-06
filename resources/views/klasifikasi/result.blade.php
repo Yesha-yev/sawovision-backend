@@ -99,19 +99,19 @@
 
             <!-- Header Top Bar -->
             <header class="w-full">
-                <div class="bg-[#0E3B21] text-white px-6 py-3 rounded-2xl inline-block shadow-sm">
-                    <h1 class="text-sm font-semibold tracking-wide">Klasifikasi Penyakit</h1>
+                <div class="bg-[#0E3B21] text-white px-6 py-3.5 rounded-3xl inline-block shadow-md">
+                    <h1 class="text-base font-semibold tracking-wide">Klasifikasi Penyakit</h1>
                 </div>
             </header>
 
-            <!-- Box Area Klasifikasi dengan Background Sage Soft -->
+            <!-- Box Area Klasifikasi -->
             <div
                 class="flex-1 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#BAC3B9] via-[#DCE6DA] to-[#EEF3ED] rounded-3xl p-6 md:p-8 flex flex-col gap-5 shadow-sm relative overflow-y-auto border border-white/60">
 
                 <!-- Tombol Klasifikasi Baru -->
                 <div class="flex justify-start">
                     <a href="{{ route('klasifikasi.create') }}"
-                        class="flex items-center gap-2 px-4 py-2 bg-[#0E3B21] hover:bg-[#155430] text-white font-medium text-xs rounded-xl shadow-sm transition-all active:scale-95">
+                        class="flex items-center gap-2 px-5 py-2.5 bg-[#0E3B21] hover:bg-[#155430] text-white font-medium text-xs rounded-2xl shadow-md transition-all active:scale-95">
                         <span>+ Klasifikasi Baru</span>
                     </a>
                 </div>
@@ -119,47 +119,72 @@
                 <!-- CONTAINER CARD HASIL DIAGNOSA -->
                 <div class="flex flex-col gap-4">
 
-                    <!-- Top Section: Gambar & 2 Info Samping -->
+                    <!-- Section Top: Gambar & Hasil Diagnosa/Confidence -->
                     <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
-
                         <!-- Gambar Sawo -->
                         <div
-                            class="md:col-span-5 h-52 md:h-auto min-h-[200px] rounded-2xl overflow-hidden shadow-sm border border-slate-200/80 bg-white">
+                            class="md:col-span-5 h-[220px] rounded-2xl overflow-hidden shadow-sm border border-slate-200/80 bg-white">
                             <img src="{{ asset('storage/' . ($history->image_path ?? $classificationHistory->image_path)) }}"
-                                alt="Hasil Klasifikasi Sawo" class="w-full h-full object-cover">
+                                alt="Hasil Klasifikasi Sawo" class="w-full h-full object-cover object-center">
                         </div>
 
-                        <!-- 2 Card Samping -->
-                        <div class="md:col-span-7 flex flex-col gap-4">
-                            <!-- Card Top 1: Hasil Diagnosis & Akurasi -->
-                            <div class="flex-1 bg-white/95 backdrop-blur-sm p-5 rounded-2xl shadow-sm border border-slate-200/60 flex flex-col justify-center">
-                                <h3 class="text-base font-bold text-slate-900 mb-1.5">
-                                    {{ $history->result ?? ($classificationHistory->disease->name ?? $classificationHistory->disease_name) }}
-                                </h3>
-                                <p class="text-xs text-slate-600 leading-relaxed">
-                                    Berdasarkan analisis AI dengan akurasi
-                                    <strong>{{ number_format(($history->confidence ?? ($classificationHistory->confidence ?? 0)) > 1 ? $history->confidence ?? $classificationHistory->confidence : ($history->confidence ?? ($classificationHistory->confidence ?? 0)) * 100, 1) }}%</strong>,
-                                    terdeteksi indikasi penyakit pada buah sawo. Lakukan tindakan pencegahan dini untuk
-                                    mencegah penyebaran ke tanaman lain.
-                                </p>
+                        <!-- Card Hasil & Confidence -->
+                        <div
+                            class="md:col-span-7 bg-white/95 backdrop-blur-sm p-5 rounded-2xl shadow-sm border border-slate-200/60 flex flex-col justify-center">
+                            <p class="text-xs font-semibold text-emerald-800 uppercase tracking-wider mb-1">Hasil
+                                Klasifikasi</p>
+                            <h3 class="text-xl font-bold text-slate-900 mb-2">
+                                {{ $history->result ?? ($classificationHistory->disease->name ?? $classificationHistory->disease_name) }}
+                            </h3>
+                            <div
+                                class="flex items-center gap-2 bg-emerald-50 text-emerald-900 px-3 py-1.5 rounded-xl border border-emerald-200/60 w-fit mb-3">
+                                <span class="text-xs font-medium">Tingkat Confidence:</span>
+                                <span class="text-xs font-bold">
+                                    {{ number_format(($history->confidence ?? ($classificationHistory->confidence ?? 0)) > 1 ? $history->confidence ?? $classificationHistory->confidence : ($history->confidence ?? ($classificationHistory->confidence ?? 0)) * 100, 1) }}%
+                                </span>
                             </div>
-
-                            <!-- Card Top 2: Deskripsi Penyakit -->
-                            <div class="flex-1 bg-white/95 backdrop-blur-sm p-5 rounded-2xl shadow-sm border border-slate-200/60 flex flex-col justify-center">
-                                <h3 class="text-base font-bold text-slate-900 mb-1.5">
-                                    Deskripsi Penyakit
-                                </h3>
-                                <p class="text-xs text-slate-600 leading-relaxed">
-                                    {{ $history->disease->description ?? ($classificationHistory->disease->description ?? 'Deskripsi detail mengenai kondisi dan karakteristik dari hasil diagnosa penyakit sawo ini.') }}
-                                </p>
-                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                Terdeteksi indikasi penyakit berdasarkan analisis model AI. Lakukan penanganan dan
+                                pencegahan secara dini.
+                            </p>
                         </div>
-
                     </div>
 
-                    <!-- Card Lebar Bawah: Rekomendasi Penanganan -->
+                    <!-- Card Informasi Penyakit (Deskripsi, Gejala, Penyebab) -->
+                    <div
+                        class="bg-white/95 backdrop-blur-sm p-5 rounded-2xl shadow-sm border border-slate-200/60 flex flex-col gap-3">
+                        <h3 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">
+                            Informasi Penyakit
+                        </h3>
+
+                        <!-- Deskripsi -->
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-800 mb-0.5">Deskripsi:</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                {{ $history->disease->description ?? ($classificationHistory->disease->description ?? 'Deskripsi belum tersedia.') }}
+                            </p>
+                        </div>
+
+                        <!-- Gejala -->
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-800 mb-0.5">Gejala:</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                {{ $history->disease->symptoms ?? ($classificationHistory->disease->symptoms ?? 'Gejala belum tersedia.') }}
+                            </p>
+                        </div>
+
+                        <!-- Penyebab -->
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-800 mb-0.5">Penyebab:</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                {{ $history->disease->causes ?? ($classificationHistory->disease->causes ?? 'Penyebab belum tersedia.') }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Card Rekomendasi Penanganan -->
                     <div class="bg-white/95 backdrop-blur-sm p-5 rounded-2xl shadow-sm border border-slate-200/60">
-                        <h3 class="text-base font-bold text-slate-900 mb-1.5">
+                        <h3 class="text-base font-bold text-slate-900 mb-2 border-b border-slate-100 pb-2">
                             Rekomendasi Penanganan
                         </h3>
                         @php
@@ -175,10 +200,8 @@
                                 @endforeach
                             </ul>
                         @else
-                            <p class="text-xs text-slate-600 leading-relaxed">
-                                Potong dan pisahkan bagian buah atau daun yang terinfeksi. Lakukan pembersihan area sekitar
-                                pohon dari sisa-sisa guguran buah serta aplikasikan fungisida/pestisida organik sesuai
-                                dengan dosis yang disarankan.
+                            <p class="text-xs text-slate-600 leading-relaxed italic">
+                                Rekomendasi penanganan belum tersedia di database.
                             </p>
                         @endif
                     </div>
