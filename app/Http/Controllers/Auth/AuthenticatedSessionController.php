@@ -29,7 +29,7 @@ class AuthenticatedSessionController extends Controller
 
         return Auth::user()->role === 'admin'
             ? redirect()->route('admin.dashboard')
-            : redirect()->route('dashboard');
+            : redirect()->route('klasifikasi.create');
     }
 
     /**

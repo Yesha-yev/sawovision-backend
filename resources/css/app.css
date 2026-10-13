@@ -6,3 +6,58 @@
 {
     display: none !important;
 }
+
+/*Tampilan editor (Quill) */
+.ql-toolbar.ql-snow {
+    border-color: #d1d5db;
+    border-radius: 0.75rem 0.75rem 0 0;
+    background: #f9fafb;
+}
+.ql-container.ql-snow {
+    border-color: #d1d5db;
+    border-radius: 0 0 0.75rem 0.75rem;
+    font-family: inherit;
+    font-size: 0.95rem;
+}
+.ql-editor {
+    min-height: 280px;
+}
+
+/*Tampilan isi artikel (dibaca petani / pratinjau admin)*/
+.artikel-isi {
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+}
+.artikel-isi > * + * { margin-top: 0.85em; }
+.artikel-isi h2 { font-size: 1.4em; font-weight: 700; line-height: 1.3; margin-top: 1.4em; }
+.artikel-isi h3 { font-size: 1.2em; font-weight: 700; line-height: 1.3; margin-top: 1.2em; }
+.artikel-isi h4 { font-size: 1.05em; font-weight: 700; margin-top: 1.1em; }
+.artikel-isi strong, .artikel-isi b { font-weight: 700; }
+.artikel-isi em, .artikel-isi i { font-style: italic; }
+.artikel-isi u { text-decoration: underline; }
+.artikel-isi s, .artikel-isi strike { text-decoration: line-through; }
+.artikel-isi a { color: #0e3b21; text-decoration: underline; }
+.artikel-isi ul { list-style: disc; padding-left: 1.6em; }
+.artikel-isi ol { list-style: decimal; padding-left: 1.6em; }
+.artikel-isi ul ul, .artikel-isi ol ul { list-style: circle; }
+.artikel-isi ol ol, .artikel-isi ul ol { list-style: lower-alpha; }
+.artikel-isi li + li { margin-top: 0.25em; }
+.artikel-isi li > ul, .artikel-isi li > ol { margin-top: 0.25em; }
+.artikel-isi blockquote {
+    border-left: 4px solid #bac3b9;
+    padding-left: 1em;
+    color: #4b5563;
+    font-style: italic;
+}
+/* Indentasi & rata teks dari editor */
+.artikel-isi .ql-indent-1 { padding-left: 3em; }
+.artikel-isi .ql-indent-2 { padding-left: 6em; }
+.artikel-isi .ql-indent-3 { padding-left: 9em; }
+.artikel-isi .ql-indent-4 { padding-left: 12em; }
+.artikel-isi .ql-indent-5 { padding-left: 15em; }
+.artikel-isi .ql-indent-6 { padding-left: 18em; }
+.artikel-isi .ql-indent-7 { padding-left: 21em; }
+.artikel-isi .ql-indent-8 { padding-left: 24em; }
+.artikel-isi .ql-align-center { text-align: center; }
+.artikel-isi .ql-align-right { text-align: right; }
+.artikel-isi .ql-align-justify { text-align: justify; }

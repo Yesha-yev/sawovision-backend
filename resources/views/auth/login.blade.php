@@ -53,7 +53,7 @@
                 <!-- Input Username -->
                 <div class="flex flex-col">
                     <label for="username" class="text-gray-200 text-sm font-normal mb-2">Username</label>
-                    <input id="username" type="text" name="username" value="{{ old('username') }}" required autofocus
+                    <input id="username" type="text" name="username" value="{{ old('username') }}" required autofocus autocapitalize="none" autocorrect="off" spellcheck="false"
                         class="w-full bg-transparent border-b border-white/80 text-white focus:outline-none focus:border-white pb-1 text-sm transition-all" />
                 </div>
 

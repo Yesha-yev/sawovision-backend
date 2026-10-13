@@ -40,7 +40,7 @@
                         <span>Klasifikasi Penyakit</span>
                     </a>
 
-                    <a href="#"
+                    <a href="{{ route('riwayat.index') }}"
                         class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-100 font-medium text-sm rounded-2xl transition-all duration-200">
                         <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -49,7 +49,7 @@
                         <span>Riwayat Penyakit</span>
                     </a>
 
-                    <a href="#"
+                    <a href="{{ route('artikel.index') }}"
                         class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-100 font-medium text-sm rounded-2xl transition-all duration-200">
                         <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
