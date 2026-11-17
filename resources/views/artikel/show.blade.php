@@ -3,20 +3,44 @@
         $kembali = auth()->user()->role === 'admin' ? route('admin.artikel.index') : route('artikel.index');
     @endphp
 
-    <a href="{{ $kembali }}" class="mb-4 inline-block text-sm text-[#0E3B21] underline">&larr; Kembali</a>
+    <!-- Card Container Utama -->
+    <div class="bg-white/90 backdrop-blur-sm rounded-3xl p-6 md:p-10 shadow-sm border border-slate-100 w-full space-y-6">
 
-    <article class="max-w-3xl overflow-hidden rounded-2xl bg-white shadow-sm">
+        <!-- Tombol Kembali -->
+        <div>
+            <a href="{{ $kembali }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-[#0E3B21] transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+                <span>Kembali</span>
+            </a>
+        </div>
+
+        <!-- Section Judul & Tanggal -->
+        <div class="max-w-3xl space-y-2">
+            <h1 class="text-xl md:text-2xl font-bold text-slate-900 leading-snug">
+                {{ $article->title }}
+            </h1>
+            <p class="text-xs text-slate-400 font-medium">
+                {{ $article->created_at?->translatedFormat('d F Y') ?? $article->created_at?->format('d/m/Y') }}
+            </p>
+        </div>
+
+        <!-- Gambar Artikel (Ukuran Proporsional di Tengah) -->
         @if ($article->image_path)
-            <img src="{{ asset('storage/'.$article->image_path) }}" alt="{{ $article->title }}"
-                 class="max-h-80 w-full object-cover bg-gray-100">
+            <div class="flex justify-center py-2">
+                <div class="overflow-hidden rounded-2xl w-full max-w-md h-56 md:h-64 bg-slate-100 border border-slate-200/60 shadow-xs">
+                    <img src="{{ asset('storage/'.$article->image_path) }}"
+                         alt="{{ $article->title }}"
+                         class="w-full h-full object-cover">
+                </div>
+            </div>
         @endif
 
-        <div class="p-5 md:p-8">
-            <h1 class="text-xl md:text-2xl font-bold text-gray-800">{{ $article->title }}</h1>
-            <div class="mt-1 text-xs text-gray-400">{{ $article->created_at?->format('d/m/Y') }}</div>
-
-            {{-- isiHtml() sudah dibersihkan (HTMLPurifier), jadi aman ditampilkan sebagai HTML --}}
-            <div class="artikel-isi mt-5 text-sm md:text-base text-gray-700">{!! $article->isiHtml() !!}</div>
+        <!-- Isi Artikel (HTML Purified) -->
+        <div class="artikel-isi text-xs md:text-sm text-slate-600 leading-relaxed space-y-4 pt-2 text-justify">
+            {!! $article->isiHtml() !!}
         </div>
-    </article>
+
+    </div>
 </x-panel-layout>

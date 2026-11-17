@@ -1,81 +1,160 @@
-<x-panel-layout title="Dashboard Admin">
+<x-panel-layout title="Dashboard">
     @php
         $cards = [
-            ['label' => 'Total Petani', 'value' => $stats['total_petani']],
-            ['label' => 'Petani Aktif', 'value' => $stats['petani_aktif']],
-            ['label' => 'Total Klasifikasi', 'value' => $stats['total_klasifikasi']],
-            ['label' => 'Klasifikasi Hari Ini', 'value' => $stats['klasifikasi_hari_ini']],
+            [
+                'label' => 'Total Petani',
+                'value' => $stats['total_petani'] ?? 0,
+                'desc' => 'Jumlah seluruh akun petani terdaftar',
+                'highlight' => true,
+            ],
+            [
+                'label' => 'Petani Aktif',
+                'value' => $stats['petani_aktif'] ?? 0,
+                'desc' => 'Petani dengan status akun aktif',
+                'highlight' => false,
+            ],
+            [
+                'label' => 'Total Klasifikasi',
+                'value' => $stats['total_klasifikasi'] ?? 0,
+                'desc' => 'Keseluruhan riwayat tes penyakit',
+                'highlight' => false,
+            ],
+            [
+                'label' => 'Klasifikasi Hari Ini',
+                'value' => $stats['klasifikasi_hari_ini'] ?? 0,
+                'desc' => 'Jumlah diagnosa dilakukan hari ini',
+                'highlight' => false,
+            ],
         ];
 
         $maks = max(1, $perPenyakit->max('total') ?? 0);
     @endphp
 
-    <p class="mb-6 text-sm text-gray-700">Selamat datang, <span class="font-semibold">{{ auth()->user()->name }}</span>.</p>
+    <!-- Greeting Section -->
+    <div class="mb-2">
+        <h2 class="text-xl font-bold text-slate-900">
+            Selamat datang, <span class="text-emerald-800">{{ auth()->user()->name }}</span>! 👋
+        </h2>
+        <p class="text-xs text-slate-500">Berikut adalah ringkasan aktivitas sistem SawoVision terkini.</p>
+    </div>
 
-    {{-- Kartu ringkasan --}}
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6">
+    <!-- Ringkasan Kartu Stat -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         @foreach ($cards as $card)
-            <div class="rounded-2xl bg-white p-4 shadow-sm">
-                <div class="text-xs text-gray-500">{{ $card['label'] }}</div>
-                <div class="mt-1 text-2xl md:text-3xl font-bold text-[#0E3B21]">{{ $card['value'] }}</div>
+            <div class="p-5 rounded-2xl border shadow-sm flex flex-col justify-between transition duration-200 {{ $card['highlight'] ? 'bg-[#0E3B21] text-white border-[#0E3B21]' : 'bg-white text-slate-800 border-slate-200/60' }}">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <h4 class="text-xs font-semibold {{ $card['highlight'] ? 'text-emerald-200' : 'text-slate-500' }}">
+                            {{ $card['label'] }}
+                        </h4>
+                        <div class="text-2xl md:text-3xl font-extrabold mt-1">
+                            {{ number_format($card['value']) }}
+                        </div>
+                    </div>
+                    <div class="p-2 rounded-xl {{ $card['highlight'] ? 'bg-white/10 text-white' : 'bg-slate-100 text-slate-600' }}">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <p class="text-[11px] mt-4 {{ $card['highlight'] ? 'text-slate-300' : 'text-slate-400' }}">
+                    {{ $card['desc'] }}
+                </p>
             </div>
         @endforeach
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
-        {{-- Jumlah per hasil --}}
-        <section class="rounded-2xl bg-white p-5 shadow-sm">
-            <h3 class="font-semibold text-gray-800 mb-4">Klasifikasi per Hasil</h3>
+    <!-- Layout 2 Kolom Konten -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Klasifikasi Terbaru (Tabel) -->
+        <section class="lg:col-span-7 bg-white p-5 rounded-2xl shadow-sm border border-slate-200/60 flex flex-col gap-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                    <h3 class="text-sm font-bold text-slate-900">Klasifikasi Terbaru</h3>
+                    <p class="text-xs text-slate-400">5 riwayat diagnosa tanaman sawo terakhir</p>
+                </div>
+                <a href="{{ route('admin.hasil.index') }}" class="px-3 py-1.5 text-xs font-semibold text-[#0E3B21] bg-emerald-50 hover:bg-emerald-100 rounded-xl transition">
+                    Lihat Semua &rarr;
+                </a>
+            </div>
+
+            <div class="space-y-3">
+                @forelse ($terbaru as $item)
+                    <div class="flex items-center justify-between gap-3 p-3 rounded-xl hover:bg-slate-50 transition border border-transparent hover:border-slate-100">
+                        <div class="min-w-0 flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-slate-600 font-bold shrink-0">
+                                🌱
+                            </div>
+                            <div class="truncate">
+                                <div class="text-xs font-bold text-slate-800 truncate">
+                                    {{ $item->user?->name ?? 'Petani' }}
+                                </div>
+                                <div class="text-[11px] text-slate-400">
+                                    {{ $item->classified_at ? \Carbon\Carbon::parse($item->classified_at)->format('d M Y, H:i') : '-' }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-right shrink-0">
+                            <div class="text-xs font-bold text-slate-800">
+                                {{ $item->result ?? ($item->disease->name ?? '-') }}
+                            </div>
+                            <span class="inline-block mt-0.5 px-2 py-0.5 text-[10px] font-bold text-emerald-800 bg-emerald-50 rounded-lg border border-emerald-200/50">
+                                {{ number_format(($item->confidence > 1 ? $item->confidence : $item->confidence * 100), 1) }}%
+                            </span>
+                        </div>
+                    </div>
+                @empty
+                    <div class="text-center py-6 text-xs text-slate-400">
+                        Belum ada data klasifikasi yang tercatat.
+                    </div>
+                @endforelse
+            </div>
+        </section>
+
+        <!-- Distribusi Hasil Klasifikasi (Progress Bar) -->
+        <section class="lg:col-span-5 bg-white p-5 rounded-2xl shadow-sm border border-slate-200/60 flex flex-col gap-4">
+            <div class="pb-3 border-b border-slate-100">
+                <h3 class="text-sm font-bold text-slate-900">Klasifikasi per Hasil</h3>
+                <p class="text-xs text-slate-400">Persentase & total deteksi per penyakit</p>
+            </div>
 
             <div class="space-y-4">
-                @foreach ($perPenyakit as $row)
+                @forelse ($perPenyakit as $row)
+                    @php
+                        $percent = round(($row['total'] / $maks) * 100);
+                        $isHealthy = strtolower($row['nama']) === 'healthy' || strtolower($row['nama']) === 'sehat';
+                    @endphp
                     <div>
-                        <div class="flex justify-between text-sm mb-1">
-                            <span class="text-gray-700">{{ $row['nama'] }}</span>
-                            <span class="font-semibold text-gray-800">{{ $row['total'] }}</span>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="font-semibold text-slate-700">{{ $row['nama'] }}</span>
+                            <span class="font-bold text-slate-900">{{ $row['total'] }} Kali</span>
                         </div>
-                        <div class="h-3 rounded-full bg-gray-100 overflow-hidden">
-                            <div class="h-full rounded-full {{ $row['nama'] === 'Healthy' ? 'bg-emerald-500' : 'bg-[#0E3B21]' }}"
-                                 style="width: {{ round($row['total'] / $maks * 100) }}%"></div>
+                        <div class="h-2.5 rounded-full bg-slate-100 overflow-hidden flex">
+                            <div class="h-full rounded-full transition-all duration-500 {{ $isHealthy ? 'bg-emerald-500' : 'bg-[#0E3B21]' }}"
+                                 style="width: {{ $percent }}%"></div>
                         </div>
                     </div>
-                @endforeach
+                @empty
+                    <div class="text-center py-6 text-xs text-slate-400">
+                        Belum ada statistik diagnosa.
+                    </div>
+                @endforelse
+            </div>
+
+            <!-- Fast Action Shortcut Buttons -->
+            <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row gap-2">
+                <a href="{{ route('admin.petani.index') }}"
+                   class="flex-1 text-center py-2.5 px-4 bg-[#0E3B21] hover:bg-[#155430] text-white text-xs font-semibold rounded-xl shadow-sm transition">
+                    Kelola Akun Petani
+                </a>
+                <a href="{{ route('admin.artikel.index') }}"
+                   class="flex-1 text-center py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">
+                    Kelola Artikel
+                </a>
             </div>
         </section>
 
-        {{-- 5 klasifikasi terbaru --}}
-        <section class="rounded-2xl bg-white p-5 shadow-sm">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="font-semibold text-gray-800">Klasifikasi Terbaru</h3>
-                <a href="{{ route('admin.hasil.index') }}" class="text-sm text-[#0E3B21] underline">Lihat semua</a>
-            </div>
-
-            @forelse ($terbaru as $item)
-                <div class="flex items-center justify-between gap-3 py-3 {{ $loop->first ? '' : 'border-t border-gray-100' }}">
-                    <div class="min-w-0">
-                        <div class="text-sm font-medium text-gray-800 truncate">{{ $item->user?->name ?? '-' }}</div>
-                        <div class="text-xs text-gray-400">{{ $item->classified_at?->format('d/m/Y H:i') }}</div>
-                    </div>
-                    <div class="text-right shrink-0">
-                        <div class="text-sm font-semibold text-gray-800">{{ $item->result }}</div>
-                        <div class="text-xs text-gray-500">{{ number_format($item->confidence, 1) }}%</div>
-                    </div>
-                </div>
-            @empty
-                <p class="text-sm text-gray-500">Belum ada klasifikasi.</p>
-            @endforelse
-        </section>
-    </div>
-
-    {{-- Pintasan --}}
-    <div class="mt-6 flex flex-wrap gap-3">
-        <a href="{{ route('admin.petani.index') }}"
-           class="rounded-full bg-[#0E3B21] px-5 py-2 text-sm font-semibold text-white shadow-md hover:bg-[#145c34] transition">
-            Kelola Akun Petani
-        </a>
-        <a href="{{ route('admin.hasil.index') }}"
-           class="rounded-full bg-white px-5 py-2 text-sm font-semibold text-[#0E3B21] shadow-sm hover:shadow-md transition">
-            Hasil Klasifikasi
-        </a>
     </div>
 </x-panel-layout>
