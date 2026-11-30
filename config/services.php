@@ -36,6 +36,8 @@ return [
     ],
     'cnn' => [
         'url' => env('CNN_API_URL', 'http://127.0.0.1:5000'),
+        'min_confidence' => env('CNN_MIN_CONFIDENCE', 70),
+        'min_confidence_healthy' => env('CNN_MIN_CONFIDENCE_HEALTHY', 90),
     ],
 
 ];

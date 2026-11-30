@@ -1,5 +1,6 @@
 *.keras
 *.h5
 vgg16_extracted/
+vgg16_extracted_4kelas/
 __pycache__/
 *.pyc

@@ -60,7 +60,11 @@
                     </span>
                 </div>
                 <p class="text-xs text-slate-600 leading-relaxed">
-                    Terdeteksi indikasi penyakit berdasarkan analisis model AI. Lakukan penanganan dan pencegahan secara dini.
+                    @if ($history->result === 'Healthy')
+                        Tidak terdeteksi gejala penyakit pada foto ini. Tetap lakukan perawatan rutin dan pantau kondisi buah secara berkala. Hasil ini perkiraan dari foto, bukan diagnosis pasti.
+                    @else
+                        Terdeteksi indikasi penyakit berdasarkan analisis model AI. Lakukan penanganan dan pencegahan secara dini.
+                    @endif
                 </p>
             </div>
         </div>

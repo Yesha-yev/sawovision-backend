@@ -1,7 +1,6 @@
 <x-panel-layout title="Artikel Edukasi">
 
     <div x-data="{
-        searchQuery: '',
         showDeleteModal: false,
         showSuccessModal: {{ session('success') ? 'true' : 'false' }},
         successMessage: '{{ session('success') }}',
@@ -25,8 +24,8 @@
 
                 <!-- Search Input (Filter Langsung di Halaman) -->
                 <div class="relative flex-1 max-w-xs">
-                    <input type="text" x-model="searchQuery"
-                        placeholder="Search"
+                    <input type="text" data-search-input="artikel" autocomplete="off" aria-label="Cari judul artikel"
+                        placeholder="Cari judul artikel..."
                         class="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-full text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-700 transition">
                     <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -59,16 +58,15 @@
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @forelse ($articles as $index => $article)
-                            <tr x-show="searchQuery === '' || '{{ strtolower(addslashes($article->title)) }}'.includes(searchQuery.toLowerCase())"
-                                class="hover:bg-slate-50/80 transition-colors">
+                            <tr data-search-item="artikel" class="hover:bg-slate-50/80 transition-colors">
 
                                 <!-- No -->
-                                <td class="py-3.5 px-5 font-medium text-slate-700">
+                                <td data-search-no class="py-3.5 px-5 font-medium text-slate-700">
                                     {{ $articles->firstItem() + $index }}
                                 </td>
 
                                 <!-- Judul -->
-                                <td class="py-3.5 px-5 font-medium text-slate-800 max-w-[230px] truncate">
+                                <td data-search-field class="py-3.5 px-5 font-medium text-slate-800 max-w-[230px] truncate">
                                     {{ $article->title }}
                                 </td>
 
@@ -126,6 +124,13 @@
                                 </td>
                             </tr>
                         @endforelse
+
+                        <!-- Pesan hasil pencarian kosong (ditampilkan oleh public/js/pencarian.js) -->
+                        <tr data-search-empty="artikel" style="display: none">
+                            <td colspan="5" class="py-10 text-center text-slate-400 font-medium">
+                                Artikel tidak ditemukan
+                            </td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
@@ -182,5 +187,66 @@
         </div>
 
     </div>
+
+        <script>
+    /* Pencarian langsung: hanya menampilkan baris/kartu yang cocok dengan kata yang diketik. */
+    (function () {
+        function normal(teks) {
+            return (teks || '').toString().toLowerCase().replace(/\s+/g, ' ').trim();
+        }
+
+        function pasang(input) {
+            var grup = input.getAttribute('data-search-input');
+            var items = Array.prototype.slice.call(
+                document.querySelectorAll('[data-search-item="' + grup + '"]')
+            );
+            var kosong = document.querySelector('[data-search-empty="' + grup + '"]');
+
+            function teksItem(el) {
+                var fields = el.querySelectorAll('[data-search-field]');
+                if (!fields.length) return normal(el.textContent);
+                var teks = '';
+                Array.prototype.forEach.call(fields, function (f) { teks += ' ' + f.textContent; });
+                return normal(teks);
+            }
+
+            var teks = items.map(teksItem);
+            var nomorAsli = items.map(function (el) {
+                var no = el.querySelector('[data-search-no]');
+                return no ? no.textContent : null;
+            });
+
+            function saring() {
+                var q = normal(input.value);
+                var tampil = 0;
+                items.forEach(function (el, i) {
+                    var cocok = q === '' || teks[i].indexOf(q) !== -1;
+                    el.style.display = cocok ? '' : 'none';
+                    var no = el.querySelector('[data-search-no]');
+                    if (no && nomorAsli[i] !== null) {
+                        if (q === '') no.textContent = nomorAsli[i];
+                        else if (cocok) no.textContent = tampil + 1;
+                    }
+                    if (cocok) tampil++;
+                });
+                if (kosong) kosong.style.display = (items.length > 0 && tampil === 0) ? '' : 'none';
+            }
+
+            input.addEventListener('input', saring);
+            input.addEventListener('search', saring);
+            input.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' && !input.form) e.preventDefault();
+            });
+            saring();
+        }
+
+        function mulai() {
+            Array.prototype.forEach.call(document.querySelectorAll('[data-search-input]'), pasang);
+        }
+
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mulai);
+        else mulai();
+    })();
+    </script>
 
 </x-panel-layout>

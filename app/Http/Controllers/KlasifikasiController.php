@@ -13,6 +13,10 @@ use Illuminate\View\View;
 
 class KlasifikasiController extends Controller
 {
+    // Nama kelas ini harus sama persis dengan CLASS_NAMES di cnn_service/app.py
+    private const LABEL_BUKAN_SAWO = 'Bukan Sawo';
+    private const LABEL_SEHAT = 'Healthy';
+
     public function create(): View
     {
         return view('klasifikasi.create');
@@ -57,7 +61,36 @@ class KlasifikasiController extends Controller
             ]);
         }
 
-        // 4. Simpan hasil klasifikasi ke database
+        // 3. Foto bukan buah sawo: tolak sebelum menyentuh database
+        if ($result === self::LABEL_BUKAN_SAWO) {
+            Storage::disk('public')->delete($path);
+
+            return back()->withErrors([
+                'gambar' => 'Foto ini tidak terdeteksi sebagai buah sawo. Pastikan yang difoto adalah buah sawo, lalu coba lagi.',
+            ]);
+        }
+
+        // 4. Keyakinan model terlalu rendah: tolak
+        $minYakin = (float) config('services.cnn.min_confidence', 70);
+        if ((float) $confidence < $minYakin) {
+            Storage::disk('public')->delete($path);
+
+            return back()->withErrors([
+                'gambar' => 'Sistem kurang yakin dengan foto ini. Foto ulang dari dekat dengan cahaya cukup dan latar polos.',
+            ]);
+        }
+
+        // 5. Healthy butuh keyakinan lebih tinggi, karena penyakit yang terbaca sehat itu merugikan
+        $minYakinSehat = (float) config('services.cnn.min_confidence_healthy', 90);
+        if ($result === self::LABEL_SEHAT && (float) $confidence < $minYakinSehat) {
+            Storage::disk('public')->delete($path);
+
+            return back()->withErrors([
+                'gambar' => 'Buah ini belum bisa dipastikan sehat, ada kemungkinan penyakit. Foto ulang dari dekat dengan cahaya cukup, atau konsultasikan ke penyuluh pertanian.',
+            ]);
+        }
+
+        // 6. Simpan hasil klasifikasi ke database
         $history = ClassificationHistory::create([
             'user_id' => auth()->id(),
             'result' => $result,
