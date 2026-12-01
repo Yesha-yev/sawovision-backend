@@ -1,4 +1,4 @@
-flask
-tensorflow
-pillow
-numpy
+Flask==3.1.2
+numpy==2.2.6
+pillow==11.3.0
+tensorflow==2.20.0

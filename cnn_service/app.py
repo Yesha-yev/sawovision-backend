@@ -40,18 +40,23 @@ model.load_weights(WEIGHTS_PATH)
 
 print("Model VGG16 berhasil dimuat. Kelas:", CLASS_NAMES)
 
-
+def siapkan_gambar(data):
+    try:
+        img = tf.io.decode_image(data, channels=3, expand_animations=False)
+    except Exception:
+        # cadangan untuk format yang tidak dikenali decoder TF (mis. JPEG CMYK)
+        img = np.array(Image.open(io.BytesIO(data)).convert("RGB"))
+    img = tf.image.resize(img, IMG_SIZE, method="bilinear")
+    return np.expand_dims(img.numpy().astype(np.float32), axis=0)
 @app.route("/predict", methods=["POST"])
 def predict():
     if "gambar" not in request.files:
         return jsonify({"error": "Tidak ada file gambar pada request"}), 400
 
     try:
-        image = Image.open(io.BytesIO(request.files["gambar"].read())).convert("RGB").resize(IMG_SIZE)
+        arr = siapkan_gambar(request.files["gambar"].read())
     except Exception:
         return jsonify({"error": "File bukan gambar yang valid"}), 400
-
-    arr = np.expand_dims(np.array(image, dtype=np.float32), axis=0)
 
     preds = model.predict(arr, verbose=0)[0]
     class_idx = int(np.argmax(preds))
@@ -61,14 +66,10 @@ def predict():
         "confidence": round(float(preds[class_idx]) * 100, 2),
     })
 
-
 @app.route("/health", methods=["GET"])
 def health():
     return jsonify({"status": "ok", "classes": CLASS_NAMES})
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
-
-
-
+    app.run(host="127.0.0.1", port=5000)
