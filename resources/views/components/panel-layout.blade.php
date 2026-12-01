@@ -37,22 +37,38 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="bg-[#EAEAEA] font-sans text-slate-800 antialiased min-h-screen p-4 md:p-6 flex items-center justify-center">
+<body class="bg-[#EAEAEA] font-sans text-slate-800 antialiased min-h-screen p-3 sm:p-4 md:p-6 flex items-center justify-center">
 
-    <!-- Container Utama App Layout -->
-    <div class="w-full max-w-[1280px] h-[calc(100vh-3rem)] flex gap-6">
+    <!-- Container Utama App Layout (ditambah x-data untuk kontrol sidebar mobile) -->
+    <div x-data="{ sidebarOpen: false }" class="w-full max-w-[1280px] min-h-[calc(100vh-1.5rem)] lg:h-[calc(100vh-3rem)] flex flex-col lg:flex-row gap-4 lg:gap-6 relative">
 
-        <!-- ================= SIDEBAR KIRI ================= -->
-        <aside class="w-72 bg-white rounded-3xl p-6 flex flex-col justify-between shadow-sm border border-slate-200/60 shrink-0">
+        <!-- Backdrop Gelap untuk Mobile saat Sidebar Terbuka -->
+        <div x-show="sidebarOpen" x-cloak
+             @click="sidebarOpen = false"
+             class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 lg:hidden transition-opacity">
+        </div>
+
+        <!-- ================= SIDEBAR KIRI (Drawer di HP, Tetap di Laptop) ================= -->
+        <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+               class="fixed inset-y-3 left-3 z-50 w-72 bg-white rounded-3xl p-6 flex flex-col justify-between shadow-xl lg:shadow-sm border border-slate-200/60 shrink-0 transition-transform duration-300 ease-in-out lg:static lg:inset-auto">
             <div>
-                <!-- Logo SawoVision -->
-                <div class="flex items-center gap-3 mb-10 px-2">
-                    <div class="w-9 h-9 bg-emerald-800 rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-sm">
-                        🌱
+                <!-- Logo SawoVision + Tombol Tutup di Mobile -->
+                <div class="flex items-center justify-between mb-8 lg:mb-10 px-2">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 bg-emerald-800 rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-sm overflow-hidden shrink-0">
+                            <img src="{{ asset('images/logo-sawovision.jpeg') }}" alt="Logo SawoVision" class="w-9 h-9 rounded-xl object-contain shrink-0">
+                        </div>
+                        <span class="text-xl font-extrabold tracking-tight text-slate-900">
+                            Sawo<span class="text-emerald-700 underline underline-offset-4 decoration-2">Vision</span>
+                        </span>
                     </div>
-                    <span class="text-xl font-extrabold tracking-tight text-slate-900">
-                        Sawo<span class="text-emerald-700 underline underline-offset-4 decoration-2">Vision</span>
-                    </span>
+
+                    <!-- Tombol X (Tutup Sidebar di HP) -->
+                    <button type="button" @click="sidebarOpen = false" class="lg:hidden p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
                 </div>
 
                 <!-- Navigasi Menu -->
@@ -98,17 +114,26 @@
         </aside>
 
         <!-- ================= KONTEN UTAMA KANAN ================= -->
-        <main class="flex-1 flex flex-col gap-4 overflow-hidden">
+        <main class="flex-1 flex flex-col gap-4 min-w-0 lg:overflow-hidden">
 
             <!-- Header Top Bar -->
-            <header class="w-full">
-                <div class="bg-[#0E3B21] text-white px-6 py-3.5 rounded-3xl inline-block shadow-md">
-                    <h1 class="text-base font-semibold tracking-wide">{{ $title ?? 'SawoVision' }}</h1>
+            <header class="w-full flex items-center gap-3">
+                <!-- Tombol Hamburger Menu (Hanya muncul di HP/Tablet < 1024px) -->
+                <button type="button" @click="sidebarOpen = true"
+                        class="lg:hidden bg-white text-slate-800 p-3.5 rounded-2xl shadow-sm border border-slate-200/70 hover:bg-slate-50 active:scale-95 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+
+                <!-- Pill Judul Halaman -->
+                <div class="bg-[#0E3B21] text-white px-5 sm:px-6 py-3 sm:py-3.5 rounded-3xl inline-block shadow-md">
+                    <h1 class="text-sm sm:text-base font-semibold tracking-wide">{{ $title ?? 'SawoVision' }}</h1>
                 </div>
             </header>
 
             <!-- Box Area Konten Utama -->
-            <div class="flex-1 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#BAC3B9] via-[#DCE6DA] to-[#EEF3ED] rounded-3xl p-6 md:p-8 flex flex-col gap-5 shadow-sm relative overflow-y-auto border border-white/60">
+            <div class="flex-1 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#BAC3B9] via-[#DCE6DA] to-[#EEF3ED] rounded-3xl p-4 sm:p-6 md:p-8 flex flex-col gap-5 shadow-sm relative lg:overflow-y-auto border border-white/60">
                 {{ $slot }}
             </div>
         </main>
