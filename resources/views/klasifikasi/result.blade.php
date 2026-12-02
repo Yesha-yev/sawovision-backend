@@ -1,24 +1,16 @@
 <x-panel-layout title="Hasil Klasifikasi Penyakit">
 
     @php
-        // Mengambil objek data dari berbagai kemungkinan variabel controller
-        $data = $classificationHistory ?? $history ?? $item ?? null;
+        // $history dikirim oleh KlasifikasiController@show
+        $diseaseName = $history->result ?? 'Penyakit Tidak Diketahui';
 
-        // Mengambil objek penyakit (Disease)
-        $disease = $data?->disease ?? null;
+        // Teks penyakit dibaca dari config/penyakit.php (kunci = nama kelas dari model)
+        $info = config('penyakit')[$diseaseName] ?? null;
 
-        // Mengambil nama penyakit
-        $diseaseName = $data?->result ?? $disease?->name ?? $data?->disease_name ?? 'Penyakit Tidak Diketahui';
+        $imagePath = $history->image_path ?? null;
 
-        // Mengambil path gambar
-        $imagePath = $data?->image_path ?? null;
-
-        // Mengukur persentase confidence
-        $rawConfidence = $data?->confidence ?? 0;
+        $rawConfidence = $history->confidence ?? 0;
         $confidencePercent = $rawConfidence > 1 ? $rawConfidence : $rawConfidence * 100;
-
-        // Mengambil rekomendasi
-        $recs = $disease?->recommendations ?? null;
     @endphp
 
     <!-- Tombol Klasifikasi Baru -->
@@ -60,11 +52,7 @@
                     </span>
                 </div>
                 <p class="text-xs text-slate-600 leading-relaxed">
-                    @if ($history->result === 'Healthy')
-                        Tidak terdeteksi gejala penyakit pada foto ini. Tetap lakukan perawatan rutin dan pantau kondisi buah secara berkala. Hasil ini perkiraan dari foto, bukan diagnosis pasti.
-                    @else
-                        Terdeteksi indikasi penyakit berdasarkan analisis model AI. Lakukan penanganan dan pencegahan secara dini.
-                    @endif
+                    {{ $info['keterangan'] ?? 'Keterangan untuk hasil ini belum tersedia.' }}
                 </p>
             </div>
         </div>
@@ -79,7 +67,7 @@
             <div>
                 <h4 class="text-xs font-bold text-slate-800 mb-0.5">Deskripsi:</h4>
                 <p class="text-xs text-slate-600 leading-relaxed">
-                    {{ $disease?->description ?? 'Deskripsi belum tersedia.' }}
+                    {{ $info['deskripsi'] ?? 'Deskripsi belum tersedia.' }}
                 </p>
             </div>
 
@@ -87,17 +75,19 @@
             <div>
                 <h4 class="text-xs font-bold text-slate-800 mb-0.5">Gejala:</h4>
                 <p class="text-xs text-slate-600 leading-relaxed">
-                    {{ $disease?->symptoms ?? 'Gejala belum tersedia.' }}
+                    {{ $info['gejala'] ?? 'Gejala belum tersedia.' }}
                 </p>
             </div>
 
-            <!-- Penyebab -->
-            <div>
-                <h4 class="text-xs font-bold text-slate-800 mb-0.5">Penyebab:</h4>
-                <p class="text-xs text-slate-600 leading-relaxed">
-                    {{ $disease?->causes ?? $disease?->cause ?? 'Penyebab belum tersedia.' }}
-                </p>
-            </div>
+            <!-- Penyebab (disembunyikan kalau kosong, mis. untuk Healthy) -->
+            @if (!empty($info['penyebab']))
+                <div>
+                    <h4 class="text-xs font-bold text-slate-800 mb-0.5">Penyebab:</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        {{ $info['penyebab'] }}
+                    </p>
+                </div>
+            @endif
         </div>
 
         <!-- Card Rekomendasi Penanganan -->
@@ -106,18 +96,23 @@
                 Rekomendasi Penanganan
             </h3>
 
-            @if ($recs && count($recs) > 0)
+            @if (!empty($info['rekomendasi']))
                 <ul class="list-disc list-inside text-xs text-slate-600 space-y-1.5 leading-relaxed">
-                    @foreach ($recs as $rec)
-                        <li>{{ $rec->content ?? $rec->recommendation ?? $rec }}</li>
+                    @foreach ($info['rekomendasi'] as $rec)
+                        <li>{{ $rec }}</li>
                     @endforeach
                 </ul>
             @else
                 <p class="text-xs text-slate-600 leading-relaxed italic">
-                    Rekomendasi penanganan belum tersedia di database.
+                    Rekomendasi penanganan belum tersedia.
                 </p>
             @endif
         </div>
+
+        <!-- Catatan hasil -->
+        <p class="text-xs text-slate-600 leading-relaxed italic">
+            Hasil ini perkiraan dari foto oleh model AI, bukan diagnosis pasti. Untuk kepastian, konsultasikan dengan penyuluh pertanian.
+        </p>
 
     </div>
 
